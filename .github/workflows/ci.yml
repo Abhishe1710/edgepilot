@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test tests/EdgePilot.Core.Tests --configuration Release
+      - run: dotnet test tests/EdgePilot.Onnx.Tests --configuration Release
+      - name: CLI smoke test (offline, confidential data stays local)
+        run: dotnet run --project src/EdgePilot.Cli --configuration Release -- ask "On-device AI keeps data private. The NPU saves battery. Cloud models are larger. Users want fast answers." --confidential --offline
+      - name: CLI benchmark of the test model
+        run: dotnet run --project src/EdgePilot.Cli --configuration Release -- bench tests/EdgePilot.Onnx.Tests/assets/tiny_mlp.onnx --iterations 200
+  directml-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build with the DirectML execution provider
+        run: dotnet build src/EdgePilot.Cli --configuration Release -p:UseDirectML=true

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>edgepilot</AssemblyName>
+    <RootNamespace>EdgePilot.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EdgePilot.Core\EdgePilot.Core.csproj" />
+    <ProjectReference Include="..\EdgePilot.Onnx\EdgePilot.Onnx.csproj" />
+  </ItemGroup>
+</Project>
